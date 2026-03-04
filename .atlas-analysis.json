@@ -1,0 +1,158 @@
+{
+  "projectType": "api-service",
+  "projectName": "Authorization Service",
+  "projectDescription": "Secure REST API for Identity and Access Management (IAM) built with Spring Boot and JWT authentication",
+  "theme": "aspen",
+  "primaryColor": "#2563eb",
+  "lightColor": "#3b82f6",
+  "darkColor": "#1e40af",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/architecture",
+              "concepts/authentication",
+              "concepts/rbac",
+              "concepts/audit-logging"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/configuration",
+              "guides/security",
+              "guides/error-handling"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Authentication",
+            "pages": [
+              "api/authentication/login"
+            ]
+          },
+          {
+            "group": "User Management",
+            "pages": [
+              "api/users/create",
+              "api/users/update",
+              "api/users/get",
+              "api/users/list",
+              "api/users/search",
+              "api/users/activate",
+              "api/users/deactivate",
+              "api/users/assign-role",
+              "api/users/revoke-role"
+            ]
+          },
+          {
+            "group": "Role Management",
+            "pages": [
+              "api/roles/create",
+              "api/roles/update",
+              "api/roles/get",
+              "api/roles/list",
+              "api/roles/search",
+              "api/roles/activate",
+              "api/roles/deactivate",
+              "api/roles/assign-permission",
+              "api/roles/remove-permission"
+            ]
+          },
+          {
+            "group": "Permission Management",
+            "pages": [
+              "api/permissions/create",
+              "api/permissions/update",
+              "api/permissions/get",
+              "api/permissions/list",
+              "api/permissions/search",
+              "api/permissions/activate",
+              "api/permissions/deactivate"
+            ]
+          },
+          {
+            "group": "Module Management",
+            "pages": [
+              "api/modules/create",
+              "api/modules/update",
+              "api/modules/get",
+              "api/modules/list",
+              "api/modules/search",
+              "api/modules/activate",
+              "api/modules/deactivate"
+            ]
+          },
+          {
+            "group": "Audit",
+            "pages": [
+              "api/audit/get-logs"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "JWT-based authentication with role and permission claims",
+    "Role-Based Access Control (RBAC) with dynamic permissions",
+    "User management with activation/deactivation",
+    "Hierarchical permission system with modules",
+    "AOP-based audit logging for all operations",
+    "Hexagonal architecture with clean separation of concerns",
+    "OpenAPI/Swagger documentation",
+    "PostgreSQL persistence with JPA"
+  ],
+  "publicApiSurface": [
+    "POST /api/auth/login",
+    "POST /api/users",
+    "GET /api/users",
+    "GET /api/users/{id}",
+    "PUT /api/users/{id}",
+    "PATCH /api/users/{id}/activate",
+    "PATCH /api/users/{id}/deactivate",
+    "POST /api/users/{id}/roles/{roleId}",
+    "DELETE /api/users/{id}/roles/{roleId}",
+    "GET /api/users/search",
+    "POST /api/roles",
+    "GET /api/roles",
+    "GET /api/roles/{id}",
+    "PUT /api/roles/{id}",
+    "PATCH /api/roles/{id}/activate",
+    "PATCH /api/roles/{id}/deactivate",
+    "POST /api/roles/{id}/permissions/{permissionId}",
+    "DELETE /api/roles/{id}/permissions/{permissionId}",
+    "GET /api/roles/search",
+    "POST /api/permissions",
+    "GET /api/permissions",
+    "GET /api/permissions/{id}",
+    "PUT /api/permissions/{id}",
+    "PATCH /api/permissions/{id}/activate",
+    "PATCH /api/permissions/{id}/deactivate",
+    "GET /api/permissions/search",
+    "POST /api/modules",
+    "GET /api/modules",
+    "GET /api/modules/{id}",
+    "PUT /api/modules/{id}",
+    "PATCH /api/modules/{id}/activate",
+    "PATCH /api/modules/{id}/deactivate",
+    "GET /api/modules/search",
+    "GET /api/audit-logs"
+  ]
+}
