@@ -1,0 +1,105 @@
+---
+title: "Create Role"
+description: "Create a new role in the authorization system"
+---
+
+## POST /api/roles
+
+Creates a new role with the specified name and optional description. Roles are used to group permissions and can be assigned to users.
+
+### Authentication
+
+This endpoint requires authentication. Include a valid JWT token in the Authorization header.
+
+### Request Body
+
+<ParamField body="name" type="string" required>
+  The name of the role. Must be unique and cannot be blank.
+  - Maximum length: 100 characters
+  - Example: `"Administrator"`
+</ParamField>
+
+<ParamField body="description" type="string">
+  Optional description of the role's purpose and responsibilities.
+  - Maximum length: 200 characters
+  - Example: `"Full system access with all permissions"`
+</ParamField>
+
+### Response
+
+<ResponseField name="id" type="UUID">
+  Unique identifier for the created role
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  The name of the role
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  The description of the role
+</ResponseField>
+
+<ResponseField name="permissions" type="array">
+  List of permissions assigned to this role (empty for newly created roles)
+  
+  <ResponseField name="id" type="UUID">
+    Permission unique identifier
+  </ResponseField>
+  
+  <ResponseField name="name" type="string">
+    Permission name
+  </ResponseField>
+  
+  <ResponseField name="description" type="string">
+    Permission description
+  </ResponseField>
+  
+  <ResponseField name="status" type="string">
+    Permission status (ACTIVE, INACTIVE)
+  </ResponseField>
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  Current status of the role (ACTIVE, INACTIVE)
+</ResponseField>
+
+### Error Responses
+
+- **400 Bad Request**: Invalid data provided (e.g., blank name, exceeds length limits)
+- **409 Conflict**: A role with this name already exists
+- **500 Internal Server Error**: Unexpected server error
+
+### Example Request
+
+```bash
+curl -X POST https://api.example.com/api/roles \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Administrator",
+    "description": "Full system access with all permissions"
+  }'
+```
+
+### Example Response
+
+```json
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "name": "Administrator",
+  "description": "Full system access with all permissions",
+  "permissions": [],
+  "status": "ACTIVE"
+}
+```
+
+### Example Error Response
+
+```json
+{
+  "timestamp": "2024-01-15T10:30:00Z",
+  "requestId": "abc-123-def",
+  "message": "Validation failed",
+  "detail": "El nombre del rol es obligatorio"
+}
+```

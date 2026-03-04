@@ -1,0 +1,165 @@
+---
+title: Search Users
+description: Search and filter users with pagination support
+---
+
+## GET /api/users/search
+
+Search for users by email and/or status with pagination support. This endpoint requires read privileges or admin role.
+
+### Authentication
+
+This endpoint requires JWT authentication with one of the following:
+- `READ_PRIVILEGES` authority
+- `ADMIN` role
+
+### Query Parameters
+
+<ParamField query="email" type="string">
+  Filter by email address or user ID (partial match). Optional.
+</ParamField>
+
+<ParamField query="status" type="string">
+  Filter by user status. Valid values: `ACTIVO`, `INACTIVO`. Optional.
+</ParamField>
+
+<ParamField query="page" type="integer" default="0">
+  Page number (0-based index). Default is 0.
+</ParamField>
+
+<ParamField query="size" type="integer" default="10">
+  Number of items per page. Default is 10.
+</ParamField>
+
+### Response
+
+<ResponseField name="content" type="array">
+  Array of user objects matching the search criteria
+  <expandable>
+    <ResponseField name="id" type="UUID">
+      Unique identifier for the user
+    </ResponseField>
+    <ResponseField name="names" type="string">
+      User's full name
+    </ResponseField>
+    <ResponseField name="email" type="string">
+      User's email address
+    </ResponseField>
+    <ResponseField name="isEnabled" type="boolean">
+      Whether the user account is enabled
+    </ResponseField>
+    <ResponseField name="accountNonExpired" type="boolean">
+      Whether the user account has not expired
+    </ResponseField>
+    <ResponseField name="accountNonLocked" type="boolean">
+      Whether the user account is not locked
+    </ResponseField>
+    <ResponseField name="credentialsNonExpired" type="boolean">
+      Whether the user's credentials have not expired
+    </ResponseField>
+    <ResponseField name="roles" type="array">
+      List of roles assigned to the user
+    </ResponseField>
+    <ResponseField name="status" type="string">
+      User status (ACTIVO or INACTIVO)
+    </ResponseField>
+  </expandable>
+</ResponseField>
+
+<ResponseField name="pageNumber" type="integer">
+  Current page number (0-based)
+</ResponseField>
+
+<ResponseField name="pageSize" type="integer">
+  Number of items per page
+</ResponseField>
+
+<ResponseField name="totalElements" type="long">
+  Total number of users matching the search criteria
+</ResponseField>
+
+<ResponseField name="totalPages" type="integer">
+  Total number of pages available
+</ResponseField>
+
+<ResponseField name="isLast" type="boolean">
+  Whether this is the last page of results
+</ResponseField>
+
+### Error Codes
+
+- `200` - Search results returned successfully
+- `400` - Bad Request: Invalid parameters (e.g., invalid status value)
+- `401` - Unauthorized: Missing or invalid JWT token
+- `403` - Forbidden: Insufficient permissions
+
+### Example Request
+
+```bash
+curl -X GET "https://api.example.com/api/users/search?email=john&status=ACTIVO&page=0&size=10" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+### Example Response
+
+```json
+{
+  "content": [
+    {
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "names": "John Michael Doe",
+      "email": "john.doe@example.com",
+      "isEnabled": true,
+      "accountNonExpired": true,
+      "accountNonLocked": true,
+      "credentialsNonExpired": true,
+      "roles": [
+        {
+          "id": "660e8400-e29b-41d4-a716-446655440000",
+          "name": "USER",
+          "description": "Standard user role",
+          "permissions": [],
+          "status": "ACTIVO"
+        }
+      ],
+      "status": "ACTIVO"
+    },
+    {
+      "id": "550e8400-e29b-41d4-a716-446655440001",
+      "names": "Johnny Smith",
+      "email": "johnny.smith@example.com",
+      "isEnabled": true,
+      "accountNonExpired": true,
+      "accountNonLocked": true,
+      "credentialsNonExpired": true,
+      "roles": [],
+      "status": "ACTIVO"
+    }
+  ],
+  "pageNumber": 0,
+  "pageSize": 10,
+  "totalElements": 2,
+  "totalPages": 1,
+  "isLast": true
+}
+```
+
+### Pagination Example
+
+To retrieve the second page of results with 20 items per page:
+
+```bash
+curl -X GET "https://api.example.com/api/users/search?page=1&size=20" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+### Example Error Response
+
+```json
+{
+  "timestamp": "2026-03-04T10:30:00Z",
+  "requestId": "abc123-def456",
+  "message": "Invalid parameter",
+  "detail": "Status must be either ACTIVO or INACTIVO"
+}
+```

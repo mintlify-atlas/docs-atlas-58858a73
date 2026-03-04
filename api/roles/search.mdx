@@ -1,0 +1,142 @@
+---
+title: "Search Roles"
+description: "Search and paginate through roles with optional filtering"
+---
+
+## GET /api/roles/search
+
+Performs a paginated search of roles with optional filtering by name. This endpoint is useful for displaying roles in a table or list with pagination controls.
+
+### Authentication
+
+This endpoint requires authentication. Include a valid JWT token in the Authorization header.
+
+### Query Parameters
+
+<ParamField query="name" type="string">
+  Optional filter to search for roles by name. Performs a partial match.
+  - Example: `"admin"` will match "Administrator", "Admin", "System Admin"
+</ParamField>
+
+<ParamField query="page" type="integer" default="0">
+  The page number to retrieve (zero-based index).
+  - Minimum: 0
+  - Example: `0` for the first page, `1` for the second page
+</ParamField>
+
+<ParamField query="size" type="integer" default="10">
+  The number of results per page.
+  - Default: 10
+  - Example: `20` to retrieve 20 roles per page
+</ParamField>
+
+### Response
+
+<ResponseField name="content" type="array">
+  Array of role objects matching the search criteria
+  
+  <ResponseField name="id" type="UUID">
+    Unique identifier of the role
+  </ResponseField>
+  
+  <ResponseField name="name" type="string">
+    The name of the role
+  </ResponseField>
+  
+  <ResponseField name="description" type="string">
+    The description of the role
+  </ResponseField>
+  
+  <ResponseField name="permissions" type="array">
+    List of permissions assigned to this role
+  </ResponseField>
+  
+  <ResponseField name="status" type="string">
+    Current status of the role (ACTIVE, INACTIVE)
+  </ResponseField>
+</ResponseField>
+
+<ResponseField name="pageNumber" type="integer">
+  Current page number (zero-based)
+</ResponseField>
+
+<ResponseField name="pageSize" type="integer">
+  Number of items per page
+</ResponseField>
+
+<ResponseField name="totalElements" type="long">
+  Total number of roles matching the search criteria
+</ResponseField>
+
+<ResponseField name="totalPages" type="integer">
+  Total number of pages available
+</ResponseField>
+
+<ResponseField name="isLast" type="boolean">
+  Indicates whether this is the last page
+</ResponseField>
+
+### Error Responses
+
+- **400 Bad Request**: Invalid parameters (e.g., negative page number, invalid size)
+- **500 Internal Server Error**: Unexpected server error
+
+### Example Request
+
+```bash
+curl -X GET "https://api.example.com/api/roles/search?name=admin&page=0&size=10" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### Example Response
+
+```json
+{
+  "content": [
+    {
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "name": "Administrator",
+      "description": "Full system access with all permissions",
+      "permissions": [
+        {
+          "id": "660e8400-e29b-41d4-a716-446655440001",
+          "name": "users:write",
+          "description": "Permission to create and modify users",
+          "status": "ACTIVE"
+        }
+      ],
+      "status": "ACTIVE"
+    },
+    {
+      "id": "550e8400-e29b-41d4-a716-446655440002",
+      "name": "System Admin",
+      "description": "System administration role",
+      "permissions": [],
+      "status": "ACTIVE"
+    }
+  ],
+  "pageNumber": 0,
+  "pageSize": 10,
+  "totalElements": 2,
+  "totalPages": 1,
+  "isLast": true
+}
+```
+
+### Example Error Response
+
+```json
+{
+  "timestamp": "2024-01-15T10:30:00Z",
+  "requestId": "abc-123-def",
+  "message": "Invalid parameters",
+  "detail": "Page number must be greater than or equal to 0"
+}
+```
+
+### Usage Notes
+
+- Use the `name` parameter for type-ahead search functionality
+- The search is case-insensitive and performs partial matching
+- Calculate the next page by incrementing `pageNumber` until `isLast` is `true`
+- Use `totalElements` and `totalPages` for pagination UI components

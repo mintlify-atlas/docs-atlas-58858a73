@@ -1,0 +1,575 @@
+---
+title: "Installation"
+description: "Complete installation and configuration guide for the Authorization Service"
+---
+
+This guide covers everything you need to install, configure, and run the Authorization Service in development and production environments.
+
+## System Requirements
+
+### Required Software
+
+<CardGroup cols={2}>
+  <Card title="Java Development Kit" icon="java">
+    **JDK 21** or higher
+    
+    Verify installation:
+    ```bash
+    java -version
+    ```
+  </Card>
+  
+  <Card title="PostgreSQL" icon="database">
+    **PostgreSQL 12+** recommended
+    
+    Running on default port **5432**
+  </Card>
+  
+  <Card title="Maven" icon="box">
+    **Maven 3.6+** (optional)
+    
+    Maven wrapper included in project
+  </Card>
+  
+  <Card title="Git" icon="git">
+    **Git** for version control
+    
+    Clone the repository
+  </Card>
+</CardGroup>
+
+### Hardware Recommendations
+
+- **Memory**: Minimum 2GB RAM (4GB recommended)
+- **Storage**: 500MB free disk space
+- **CPU**: Any modern processor
+
+## Installation Steps
+
+<Steps>
+  <Step title="Install JDK 21">
+    Download and install Java 21 from [Oracle](https://www.oracle.com/java/technologies/downloads/#java21) or use a package manager:
+    
+    <CodeGroup>
+    ```bash Ubuntu/Debian
+    sudo apt update
+    sudo apt install openjdk-21-jdk
+    ```
+    
+    ```bash macOS (Homebrew)
+    brew install openjdk@21
+    ```
+    
+    ```bash Windows (Chocolatey)
+    choco install openjdk21
+    ```
+    </CodeGroup>
+    
+    Verify the installation:
+    ```bash
+    java -version
+    # Should show: openjdk version "21.x.x"
+    ```
+  </Step>
+
+  <Step title="Install PostgreSQL">
+    Install PostgreSQL database server:
+    
+    <CodeGroup>
+    ```bash Ubuntu/Debian
+    sudo apt update
+    sudo apt install postgresql postgresql-contrib
+    sudo systemctl start postgresql
+    sudo systemctl enable postgresql
+    ```
+    
+    ```bash macOS (Homebrew)
+    brew install postgresql@15
+    brew services start postgresql@15
+    ```
+    
+    ```bash Windows
+    # Download installer from:
+    # https://www.postgresql.org/download/windows/
+    ```
+    </CodeGroup>
+  </Step>
+
+  <Step title="Clone the Repository">
+    Clone the project from your version control system:
+    
+    ```bash
+    git clone <your-repository-url>
+    cd authorization-service
+    ```
+  </Step>
+
+  <Step title="Create Database">
+    Create a dedicated database for the service:
+    
+    ```bash
+    # Access PostgreSQL
+    sudo -u postgres psql
+    ```
+    
+    ```sql
+    -- Create database
+    CREATE DATABASE autorization_db;
+    
+    -- Create user (optional, for production)
+    CREATE USER auth_service WITH PASSWORD 'secure_password_here';
+    
+    -- Grant privileges
+    GRANT ALL PRIVILEGES ON DATABASE autorization_db TO auth_service;
+    
+    -- Exit
+    \q
+    ```
+  </Step>
+
+  <Step title="Configure Application">
+    Set up your environment variables. The service uses the following configuration from `application.properties`:
+    
+    ```properties
+    # Database Configuration
+    spring.datasource.url=jdbc:postgresql://localhost:5432/${DB_NAME}?options=-c%20TimeZone=America/Lima
+    spring.datasource.username=${DB_USERNAME}
+    spring.datasource.password=${DB_PASSWORD}
+    spring.datasource.driver-class-name=org.postgresql.Driver
+    
+    # JPA/Hibernate Configuration
+    spring.jpa.hibernate.ddl-auto=update
+    spring.jpa.show-sql=true
+    
+    # JWT Configuration
+    jwt.secret=${JWT_SECRET}
+    jwt.expiration-ms=${JWT_EXPIRATION_MS}
+    
+    # Logging
+    app.logs.dir=logs
+    ```
+    
+    <Warning>
+      Never commit sensitive credentials to version control. Always use environment variables or external configuration.
+    </Warning>
+  </Step>
+
+  <Step title="Set Environment Variables">
+    Configure the required environment variables:
+    
+    <CodeGroup>
+    ```bash Linux/macOS (.bashrc or .zshrc)
+    export DB_NAME="autorization_db"
+    export DB_USERNAME="postgres"
+    export DB_PASSWORD="your_secure_password"
+    export JWT_SECRET="$(openssl rand -base64 32)"
+    export JWT_EXPIRATION_MS="86400000"
+    ```
+    
+    ```powershell Windows (PowerShell Profile)
+    $env:DB_NAME = "autorization_db"
+    $env:DB_USERNAME = "postgres"
+    $env:DB_PASSWORD = "your_secure_password"
+    $env:JWT_SECRET = "your-base64-encoded-secret-key"
+    $env:JWT_EXPIRATION_MS = "86400000"
+    ```
+    
+    ```bash Docker Compose
+    # .env file
+    DB_NAME=autorization_db
+    DB_USERNAME=postgres
+    DB_PASSWORD=your_secure_password
+    JWT_SECRET=your-base64-encoded-secret-key
+    JWT_EXPIRATION_MS=86400000
+    ```
+    </CodeGroup>
+    
+    <Note>
+      **JWT_SECRET**: Must be Base64-encoded, minimum 256 bits (32 bytes)  
+      **JWT_EXPIRATION_MS**: Token lifetime in milliseconds (86400000 = 24 hours)
+    </Note>
+  </Step>
+
+  <Step title="Build the Project">
+    Compile the project using Maven:
+    
+    <CodeGroup>
+    ```bash Linux/macOS
+    # Using Maven wrapper (recommended)
+    ./mvnw clean package -DskipTests
+    
+    # Or with installed Maven
+    mvn clean package -DskipTests
+    ```
+    
+    ```cmd Windows
+    # Using Maven wrapper (recommended)
+    .\mvnw.cmd clean package -DskipTests
+    
+    # Or with installed Maven
+    mvn clean package -DskipTests
+    ```
+    </CodeGroup>
+    
+    This will create a JAR file in the `target/` directory.
+  </Step>
+
+  <Step title="Run the Application">
+    Start the Authorization Service:
+    
+    <CodeGroup>
+    ```bash Development Mode
+    ./mvnw spring-boot:run
+    ```
+    
+    ```bash Production Mode (JAR)
+    java -jar target/autorization-0.0.1-SNAPSHOT.jar
+    ```
+    </CodeGroup>
+    
+    The service will start on port **8080** by default.
+  </Step>
+
+  <Step title="Verify Installation">
+    Test that the service is running:
+    
+    ```bash Health Check
+    curl http://localhost:8080/swagger-ui.html
+    ```
+    
+    You should see the Swagger UI documentation page.
+  </Step>
+</Steps>
+
+## Configuration Reference
+
+### Database Settings
+
+The service uses Spring Data JPA with PostgreSQL:
+
+| Variable | Description | Default | Required |
+|----------|-------------|---------|----------|
+| `DB_NAME` | PostgreSQL database name | - | Yes |
+| `DB_USERNAME` | Database user | - | Yes |
+| `DB_PASSWORD` | Database password | - | Yes |
+
+**Connection URL Pattern:**
+```
+jdbc:postgresql://localhost:5432/autorization_db?options=-c%20TimeZone=America/Lima
+```
+
+### JWT Configuration
+
+| Variable | Description | Example | Required |
+|----------|-------------|---------|----------|
+| `JWT_SECRET` | Secret key for signing tokens (Base64) | See below | Yes |
+| `JWT_EXPIRATION_MS` | Token expiration time in milliseconds | `86400000` | Yes |
+
+**Generate a secure JWT secret:**
+```bash
+openssl rand -base64 32
+```
+
+### Hibernate Schema Management
+
+The `spring.jpa.hibernate.ddl-auto` property controls database schema handling:
+
+- `update` (Development): Automatically updates schema based on entities
+- `validate` (Production): Only validates schema, doesn't modify
+- `none` (Production): No schema management
+
+<Warning>
+  In production, use `validate` or `none` and manage schema with migration tools like Flyway or Liquibase.
+</Warning>
+
+## Project Dependencies
+
+From `pom.xml`, the service includes:
+
+### Core Dependencies
+
+```xml
+<!-- Spring Boot 4.0.2 -->
+<parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.0.2</version>
+</parent>
+
+<!-- Java 21 -->
+<properties>
+    <java.version>21</java.version>
+</properties>
+```
+
+### Key Libraries
+
+- **Spring Boot Web MVC 4.0.2**: REST API framework
+- **Spring Security 6**: Authentication and authorization
+- **Spring Data JPA**: Database persistence
+- **JJWT 0.12.6**: JWT token generation and validation
+- **SpringDoc OpenAPI 2.8.9**: API documentation (Swagger UI)
+- **PostgreSQL Driver**: Database connectivity
+- **Lombok**: Reduce boilerplate code
+- **Jakarta Validation**: Request validation
+- **Spring Dotenv 4.0.0**: Environment variable management
+
+## Database Initialization
+
+### Automatic Schema Creation
+
+With `spring.jpa.hibernate.ddl-auto=update`, Hibernate will automatically create tables for:
+
+- Users
+- Roles
+- Permissions
+- Modules
+- Activity Logs (Audit)
+- User-Role mappings
+- Role-Permission mappings
+
+### Initial Data Setup
+
+You'll need to create initial users and roles. Here's a sample SQL script:
+
+```sql
+-- Insert default roles
+INSERT INTO roles (id, name, description) VALUES
+  (gen_random_uuid(), 'ADMIN', 'Administrator with full access'),
+  (gen_random_uuid(), 'USER', 'Standard user');
+
+-- Insert permissions
+INSERT INTO permissions (id, name, description) VALUES
+  (gen_random_uuid(), 'READ_PRIVILEGES', 'Can read resources'),
+  (gen_random_uuid(), 'WRITE_PRIVILEGES', 'Can create/update resources');
+
+-- Create admin user (password: password123)
+INSERT INTO users (id, names, email, password, status, is_enabled) VALUES
+  (gen_random_uuid(),
+   'Admin User',
+   'admin@empresa.com',
+   '$2a$10$...', -- BCrypt hash of 'password123'
+   'ACTIVO',
+   true);
+
+-- Link admin user to ADMIN role
+INSERT INTO user_roles (user_id, role_id)
+SELECT u.id, r.id
+FROM users u, roles r
+WHERE u.email = 'admin@empresa.com'
+  AND r.name = 'ADMIN';
+```
+
+<Note>
+  Password hashes should be generated using BCrypt with strength 10. Use the service's own user creation endpoint once you have an initial admin user.
+</Note>
+
+## API Documentation
+
+Once running, access the interactive API documentation:
+
+- **Swagger UI**: `http://localhost:8080/swagger-ui.html`
+- **OpenAPI JSON**: `http://localhost:8080/v3/api-docs`
+
+### Main Endpoints
+
+| Endpoint | Method | Description | Auth Required |
+|----------|--------|-------------|--------------|
+| `/api/auth/login` | POST | Authenticate and get JWT token | No |
+| `/api/users` | GET | List all users | Yes |
+| `/api/users` | POST | Create new user | Yes (WRITE_PRIVILEGES) |
+| `/api/users/{id}` | GET | Get user by ID | Yes (READ_PRIVILEGES) |
+| `/api/users/{id}` | PUT | Update user | Yes (WRITE_PRIVILEGES) |
+| `/api/users/{id}/activate` | PATCH | Activate user | Yes (WRITE_PRIVILEGES) |
+| `/api/users/{id}/deactivate` | PATCH | Deactivate user | Yes (WRITE_PRIVILEGES) |
+| `/api/users/{id}/roles/{roleId}` | POST | Assign role to user | Yes (WRITE_PRIVILEGES) |
+| `/api/users/{id}/roles/{roleId}` | DELETE | Revoke role from user | Yes (WRITE_PRIVILEGES) |
+| `/api/users/search` | GET | Search users (paginated) | Yes (READ_PRIVILEGES) |
+| `/api/audit-logs` | GET | Query audit logs | Yes |
+
+## Production Deployment
+
+### Build Production JAR
+
+```bash
+./mvnw clean package -DskipTests
+```
+
+This creates an executable JAR: `target/autorization-0.0.1-SNAPSHOT.jar`
+
+### Run as System Service
+
+<CodeGroup>
+```bash systemd (Linux)
+# Create service file: /etc/systemd/system/authorization.service
+[Unit]
+Description=Authorization Service
+After=postgresql.service
+
+[Service]
+User=appuser
+ExecStart=/usr/bin/java -jar /opt/authorization/autorization-0.0.1-SNAPSHOT.jar
+EnvironmentFile=/opt/authorization/.env
+SuccessExitStatus=143
+TimeoutStopSec=10
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+
+# Enable and start
+sudo systemctl enable authorization
+sudo systemctl start authorization
+```
+
+```yaml Docker
+# Dockerfile
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY target/autorization-0.0.1-SNAPSHOT.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
+
+# Build and run
+docker build -t authorization-service .
+docker run -p 8080:8080 \
+  -e DB_NAME=autorization_db \
+  -e DB_USERNAME=postgres \
+  -e DB_PASSWORD=password \
+  -e JWT_SECRET=your_secret \
+  -e JWT_EXPIRATION_MS=86400000 \
+  authorization-service
+```
+</CodeGroup>
+
+### Production Checklist
+
+<AccordionGroup>
+  <Accordion title="Security Configuration">
+    - [ ] Use strong, randomly generated JWT secret
+    - [ ] Configure HTTPS/TLS
+    - [ ] Set up CORS policies
+    - [ ] Use environment-specific database credentials
+    - [ ] Enable rate limiting
+    - [ ] Configure secure session management
+  </Accordion>
+  
+  <Accordion title="Database Configuration">
+    - [ ] Use connection pooling (HikariCP is included)
+    - [ ] Set `spring.jpa.hibernate.ddl-auto=validate`
+    - [ ] Disable `spring.jpa.show-sql`
+    - [ ] Configure backup strategy
+    - [ ] Set up read replicas (if needed)
+    - [ ] Enable SSL for database connections
+  </Accordion>
+  
+  <Accordion title="Monitoring & Logging">
+    - [ ] Configure centralized logging
+    - [ ] Set up application monitoring (Prometheus, Grafana)
+    - [ ] Enable Spring Boot Actuator endpoints
+    - [ ] Configure log rotation
+    - [ ] Set appropriate log levels
+    - [ ] Monitor audit logs regularly
+  </Accordion>
+  
+  <Accordion title="Performance">
+    - [ ] Configure JVM heap size: `-Xmx2g -Xms2g`
+    - [ ] Enable GC logging
+    - [ ] Configure connection pool size
+    - [ ] Set up caching (if needed)
+    - [ ] Load test before deployment
+  </Accordion>
+</AccordionGroup>
+
+## Troubleshooting
+
+### Common Issues
+
+<AccordionGroup>
+  <Accordion title="Port 8080 Already in Use">
+    Change the port in environment variables:
+    
+    ```bash
+    export SERVER_PORT=8081
+    ./mvnw spring-boot:run
+    ```
+    
+    Or add to `application.properties`:
+    ```properties
+    server.port=8081
+    ```
+  </Accordion>
+  
+  <Accordion title="Database Connection Failed">
+    Verify PostgreSQL is running:
+    ```bash
+    sudo systemctl status postgresql
+    ```
+    
+    Test connection manually:
+    ```bash
+    psql -h localhost -U postgres -d autorization_db
+    ```
+    
+    Check firewall rules and PostgreSQL `pg_hba.conf` configuration.
+  </Accordion>
+  
+  <Accordion title="JWT Token Errors">
+    **SignatureException**: JWT secret mismatch or corrupted token
+    **ExpiredJwtException**: Token has expired, request a new one
+    **MalformedJwtException**: Invalid token format
+    
+    Ensure:
+    - JWT secret is consistent across restarts
+    - Secret is properly Base64-encoded
+    - Token hasn't expired (check `JWT_EXPIRATION_MS`)
+  </Accordion>
+  
+  <Accordion title="Build Failures">
+    Clean Maven cache and rebuild:
+    ```bash
+    ./mvnw clean install -U
+    ```
+    
+    Verify Java version:
+    ```bash
+    java -version
+    javac -version
+    ```
+    
+    Both should show Java 21.
+  </Accordion>
+</AccordionGroup>
+
+### Logging
+
+Application logs are written to:
+- Console output (during development)
+- `logs/` directory (configurable via `app.logs.dir`)
+
+Increase log verbosity for debugging:
+```properties
+logging.level.com.autorization=DEBUG
+logging.level.org.springframework.security=DEBUG
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Get your first JWT token in minutes
+  </Card>
+  
+  <Card title="API Reference" icon="book" href="/api/authentication/login">
+    Explore all available endpoints
+  </Card>
+  
+  <Card title="Architecture" icon="diagram-project" href="/concepts/architecture">
+    Learn about the hexagonal architecture
+  </Card>
+  
+  <Card title="Security" icon="shield" href="/guides/security">
+    Understand authentication and authorization
+  </Card>
+</CardGroup>

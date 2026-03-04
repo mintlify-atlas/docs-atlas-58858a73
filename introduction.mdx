@@ -1,0 +1,289 @@
+---
+title: Authorization Service Documentation
+description: Secure REST API for Identity and Access Management built with Spring Boot and JWT authentication
+mode: custom
+---
+
+<div className="relative overflow-hidden bg-gradient-to-br from-[#1e40af] via-[#2563eb] to-[#3b82f6] dark:from-[#0f1117] dark:via-[#1a1d27] dark:to-[#1e40af] py-20">
+  <div className="max-w-6xl mx-auto px-6 lg:px-8">
+    <div className="grid lg:grid-cols-12 gap-8 items-center">
+      <div className="lg:col-span-7">
+        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white dark:text-gray-100 mb-6">
+          Authorization Service
+        </h1>
+        <p className="text-lg sm:text-xl text-white/90 dark:text-gray-300 max-w-2xl mb-8">
+          Enterprise-grade Identity and Access Management API built with Spring Boot 4.0, Java 21, and JWT authentication. Implement secure, scalable authorization in your applications.
+        </p>
+        <div className="flex flex-wrap gap-4">
+          <a
+            href="/quickstart"
+            className="inline-flex items-center px-6 py-3 bg-white dark:bg-gray-100 text-[#2563eb] dark:text-[#1e40af] font-semibold rounded-lg hover:bg-gray-100 dark:hover:bg-white transition-colors"
+          >
+            Get Started
+            <svg className="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </a>
+          <a
+            href="/api/authentication/login"
+            className="inline-flex items-center px-6 py-3 border-2 border-white/30 dark:border-white/20 bg-white/10 dark:bg-white/5 text-white dark:text-gray-100 font-semibold rounded-lg hover:bg-white/20 dark:hover:bg-white/10 hover:border-white/50 dark:hover:border-white/30 transition-colors"
+          >
+            API Reference
+          </a>
+        </div>
+      </div>
+      <div className="lg:col-span-5 hidden lg:block">
+        <div className="relative">
+          <div className="absolute inset-0 bg-gradient-to-r from-[#3b82f6]/20 to-[#2563eb]/20 blur-3xl"></div>
+          <div className="relative bg-[#1a1d27] dark:bg-[#0f1117] border border-white/10 dark:border-white/5 rounded-xl p-6 shadow-2xl">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-3 h-3 rounded-full bg-red-500"></div>
+              <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+              <div className="w-3 h-3 rounded-full bg-green-500"></div>
+            </div>
+            <pre className="text-sm text-gray-300 dark:text-gray-400">
+{`POST /api/auth/login
+{
+  "email": "user@example.com",
+  "password": "********"
+}
+
+→ Returns JWT with roles & permissions`}
+            </pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-4">
+    Quick Start
+  </h2>
+  <p className="text-base text-gray-600 dark:text-gray-400 mb-8">
+    Get your authorization service running in minutes
+  </p>
+  
+  <Steps>
+    <Step title="Set up PostgreSQL database">
+      Create a PostgreSQL database and configure your connection:
+      
+      ```bash PowerShell
+      $env:SPRING_DATASOURCE_URL = 'jdbc:postgresql://localhost:5432/autorization_db'
+      $env:SPRING_DATASOURCE_USERNAME = 'postgres'
+      $env:SPRING_DATASOURCE_PASSWORD = 'your_password'
+      $env:JWT_SECRET = 'your_base64_encoded_secret_key'
+      ```
+    </Step>
+    
+    <Step title="Build and run the service">
+      Compile and start the Spring Boot application:
+      
+      ```bash Maven
+      ./mvnw clean package -DskipTests
+      ./mvnw spring-boot:run
+      ```
+      
+      The service will start on `http://localhost:8080`
+    </Step>
+    
+    <Step title="Create your first user and authenticate">
+      Create a user and obtain a JWT token:
+      
+      ```bash cURL
+      curl -X POST http://localhost:8080/api/users \
+        -H "Content-Type: application/json" \
+        -d '{
+          "email": "admin@example.com",
+          "password": "SecurePassword123",
+          "firstName": "Admin",
+          "lastName": "User"
+        }'
+      
+      curl -X POST http://localhost:8080/api/auth/login \
+        -H "Content-Type: application/json" \
+        -d '{
+          "email": "admin@example.com",
+          "password": "SecurePassword123"
+        }'
+      ```
+      
+      <Accordion title="Example JWT Response">
+        ```json
+        {
+          "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+          "type": "Bearer",
+          "expiresIn": 3600,
+          "user": {
+            "id": "123e4567-e89b-12d3-a456-426614174000",
+            "email": "admin@example.com",
+            "roles": ["ADMIN"],
+            "permissions": ["READ_PRIVILEGES", "WRITE_PRIVILEGES"]
+          }
+        }
+        ```
+      </Accordion>
+    </Step>
+    
+    <Step title="Make authenticated requests">
+      Use the JWT token to access protected endpoints:
+      
+      ```bash cURL
+      curl -X GET http://localhost:8080/api/users \
+        -H "Authorization: Bearer YOUR_JWT_TOKEN"
+      ```
+      
+      See the [API Reference](/api/authentication/login) for all available endpoints.
+    </Step>
+  </Steps>
+</div>
+
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-4">
+    Explore by topic
+  </h2>
+  <p className="text-base text-gray-600 dark:text-gray-400 mb-8">
+    Learn about the core capabilities of the Authorization Service
+  </p>
+  
+  <CardGroup cols={2}>
+    <Card title="Architecture" icon="building" href="/concepts/architecture">
+      Understand the hexagonal architecture and clean separation of concerns
+    </Card>
+    <Card title="JWT Authentication" icon="key" href="/concepts/authentication">
+      Learn how JWT tokens work with role and permission claims
+    </Card>
+    <Card title="RBAC System" icon="shield" href="/concepts/rbac">
+      Implement role-based access control with dynamic permissions
+    </Card>
+    <Card title="Audit Logging" icon="list-check" href="/concepts/audit-logging">
+      Track all system operations with AOP-based audit logging
+    </Card>
+  </CardGroup>
+</div>
+
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-4">
+    Key features
+  </h2>
+  <p className="text-base text-gray-600 dark:text-gray-400 mb-8">
+    Everything you need to build secure, enterprise-ready applications
+  </p>
+  
+  <div className="grid md:grid-cols-2 gap-6">
+    <div className="p-6 bg-white dark:bg-[#1a1d27] border border-gray-200 dark:border-[#27272a] rounded-xl">
+      <div className="w-12 h-12 bg-[#2563eb]/10 dark:bg-[#2563eb]/20 rounded-lg flex items-center justify-center mb-4">
+        <svg className="w-6 h-6 text-[#2563eb]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+      </div>
+      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+        JWT Authentication
+      </h3>
+      <p className="text-sm text-gray-600 dark:text-gray-400">
+        Stateless authentication with JWT tokens containing role and permission claims for fast authorization decisions
+      </p>
+    </div>
+    
+    <div className="p-6 bg-white dark:bg-[#1a1d27] border border-gray-200 dark:border-[#27272a] rounded-xl">
+      <div className="w-12 h-12 bg-[#2563eb]/10 dark:bg-[#2563eb]/20 rounded-lg flex items-center justify-center mb-4">
+        <svg className="w-6 h-6 text-[#2563eb]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+        </svg>
+      </div>
+      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+        Dynamic RBAC
+      </h3>
+      <p className="text-sm text-gray-600 dark:text-gray-400">
+        Flexible role-based access control with dynamic permissions stored in PostgreSQL, no code changes required
+      </p>
+    </div>
+    
+    <div className="p-6 bg-white dark:bg-[#1a1d27] border border-gray-200 dark:border-[#27272a] rounded-xl">
+      <div className="w-12 h-12 bg-[#2563eb]/10 dark:bg-[#2563eb]/20 rounded-lg flex items-center justify-center mb-4">
+        <svg className="w-6 h-6 text-[#2563eb]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+        </svg>
+      </div>
+      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+        Hexagonal Architecture
+      </h3>
+      <p className="text-sm text-gray-600 dark:text-gray-400">
+        Clean architecture with ports and adapters pattern, complete separation between domain, application, and infrastructure layers
+      </p>
+    </div>
+    
+    <div className="p-6 bg-white dark:bg-[#1a1d27] border border-gray-200 dark:border-[#27272a] rounded-xl">
+      <div className="w-12 h-12 bg-[#2563eb]/10 dark:bg-[#2563eb]/20 rounded-lg flex items-center justify-center mb-4">
+        <svg className="w-6 h-6 text-[#2563eb]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+        </svg>
+      </div>
+      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+        Comprehensive Audit Logging
+      </h3>
+      <p className="text-sm text-gray-600 dark:text-gray-400">
+        AOP-based audit logging captures all operations with user, IP, arguments, and outcome for complete traceability
+      </p>
+    </div>
+  </div>
+</div>
+
+<div className="mt-16 mb-16 max-w-5xl mx-auto px-6">
+  <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-4">
+    API resources
+  </h2>
+  <p className="text-base text-gray-600 dark:text-gray-400 mb-8">
+    Comprehensive REST API for managing users, roles, permissions, and more
+  </p>
+  
+  <CardGroup cols={3}>
+    <Card title="Users" icon="users" href="/api/users/create">
+      Create and manage user accounts with activation controls
+    </Card>
+    <Card title="Roles" icon="user-shield" href="/api/roles/create">
+      Define roles and assign permissions dynamically
+    </Card>
+    <Card title="Permissions" icon="lock" href="/api/permissions/create">
+      Granular permission management for fine-grained access control
+    </Card>
+    <Card title="Modules" icon="cubes" href="/api/modules/create">
+      Organize permissions into logical modules
+    </Card>
+    <Card title="Audit Logs" icon="clipboard-list" href="/api/audit/get-logs">
+      Query activity logs with filtering and pagination
+    </Card>
+    <Card title="Authentication" icon="fingerprint" href="/api/authentication/login">
+      Obtain JWT tokens for API authentication
+    </Card>
+  </CardGroup>
+</div>
+
+<div className="mt-20 mb-16 max-w-5xl mx-auto px-6">
+  <div className="bg-gradient-to-r from-[#2563eb] to-[#3b82f6] dark:from-[#1e40af] dark:to-[#2563eb] rounded-2xl p-8 sm:p-12 text-center">
+    <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4">
+      Ready to secure your application?
+    </h2>
+    <p className="text-lg text-white/90 mb-8 max-w-2xl mx-auto">
+      Get started with the Authorization Service in minutes and implement enterprise-grade access control.
+    </p>
+    <div className="flex flex-wrap gap-4 justify-center">
+      <a
+        href="/quickstart"
+        className="inline-flex items-center px-6 py-3 bg-white dark:bg-gray-100 text-[#2563eb] dark:text-[#1e40af] font-semibold rounded-lg hover:bg-gray-100 dark:hover:bg-white transition-colors"
+      >
+        Start Building
+        <svg className="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+        </svg>
+      </a>
+      <a
+        href="/concepts/architecture"
+        className="inline-flex items-center px-6 py-3 border-2 border-white/30 text-white font-semibold rounded-lg hover:bg-white/10 hover:border-white/50 transition-colors"
+      >
+        Learn More
+      </a>
+    </div>
+  </div>
+</div>

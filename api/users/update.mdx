@@ -1,0 +1,152 @@
+---
+title: Update User
+description: Update an existing user's information
+---
+
+## PUT /api/users/{id}
+
+Updates an existing user's information. This endpoint requires write privileges or admin role.
+
+### Authentication
+
+This endpoint requires JWT authentication with one of the following:
+- `WRITE_PRIVILEGES` authority
+- `ADMIN` role
+
+### Path Parameters
+
+<ParamField path="id" type="UUID" required>
+  The unique identifier of the user to update
+</ParamField>
+
+### Request Body
+
+<ParamField body="name" type="string">
+  User's first name (optional)
+</ParamField>
+
+<ParamField body="lastName" type="string">
+  User's last name (optional)
+</ParamField>
+
+<ParamField body="secondName" type="string">
+  User's middle name or second last name (optional)
+</ParamField>
+
+<ParamField body="email" type="string">
+  User's email address. Must be a valid email format if provided.
+</ParamField>
+
+<ParamField body="password" type="string">
+  User's new password. Must be at least 8 characters long if provided.
+</ParamField>
+
+### Response
+
+<ResponseField name="id" type="UUID">
+  Unique identifier for the user
+</ResponseField>
+
+<ResponseField name="names" type="string">
+  User's full name
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  User's email address
+</ResponseField>
+
+<ResponseField name="isEnabled" type="boolean">
+  Whether the user account is enabled
+</ResponseField>
+
+<ResponseField name="accountNonExpired" type="boolean">
+  Whether the user account has not expired
+</ResponseField>
+
+<ResponseField name="accountNonLocked" type="boolean">
+  Whether the user account is not locked
+</ResponseField>
+
+<ResponseField name="credentialsNonExpired" type="boolean">
+  Whether the user's credentials have not expired
+</ResponseField>
+
+<ResponseField name="roles" type="array">
+  List of roles assigned to the user
+  <expandable>
+    <ResponseField name="id" type="UUID">
+      Role unique identifier
+    </ResponseField>
+    <ResponseField name="name" type="string">
+      Role name
+    </ResponseField>
+    <ResponseField name="description" type="string">
+      Role description
+    </ResponseField>
+    <ResponseField name="permissions" type="array">
+      List of permissions associated with this role
+    </ResponseField>
+    <ResponseField name="status" type="string">
+      Role status (ACTIVO or INACTIVO)
+    </ResponseField>
+  </expandable>
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  User status (ACTIVO or INACTIVO)
+</ResponseField>
+
+### Error Codes
+
+- `200` - User updated successfully
+- `400` - Bad Request: Invalid input data
+- `401` - Unauthorized: Missing or invalid JWT token
+- `403` - Forbidden: Insufficient permissions
+- `404` - Not Found: User does not exist
+
+### Example Request
+
+```bash
+curl -X PUT https://api.example.com/api/users/550e8400-e29b-41d4-a716-446655440000 \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Jane",
+    "email": "jane.doe@example.com"
+  }'
+```
+
+### Example Response
+
+```json
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "names": "Jane Michael Doe",
+  "email": "jane.doe@example.com",
+  "isEnabled": true,
+  "accountNonExpired": true,
+  "accountNonLocked": true,
+  "credentialsNonExpired": true,
+  "roles": [
+    {
+      "id": "660e8400-e29b-41d4-a716-446655440000",
+      "name": "USER",
+      "description": "Standard user role",
+      "permissions": [],
+      "status": "ACTIVO"
+    }
+  ],
+  "status": "ACTIVO"
+}
+```
+
+### Example Error Response
+
+```json
+{
+  "timestamp": "2026-03-04T10:30:00Z",
+  "requestId": "abc123-def456",
+  "message": "User not found",
+  "detail": "Usuario con id 550e8400-e29b-41d4-a716-446655440000 no encontrado"
+}
+```

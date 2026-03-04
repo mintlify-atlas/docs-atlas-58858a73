@@ -1,0 +1,75 @@
+---
+title: List Modules
+description: Retrieve all modules in the system
+---
+
+## GET /api/modules
+
+Retrieves a list of all modules in the authorization service.
+
+### Authentication
+
+Requires authentication with valid JWT token.
+
+### Response
+
+Returns an array of module objects.
+
+<ResponseField name="id" type="UUID">
+  Unique identifier for the module
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Module name
+</ResponseField>
+
+<ResponseField name="path" type="string">
+  Module path
+</ResponseField>
+
+<ResponseField name="icon" type="string">
+  Module icon identifier
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  Module status (e.g., ACTIVE, INACTIVE)
+</ResponseField>
+
+### Status Codes
+
+- **200 OK** - List returned successfully
+
+### Example Request
+
+```bash
+curl -X GET https://api.example.com/api/modules \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+```
+
+### Example Response
+
+```json
+[
+  {
+    "id": "550e8400-e29b-41d4-a716-446655440000",
+    "name": "User Management",
+    "path": "/users",
+    "icon": "users-icon",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "660e8400-e29b-41d4-a716-446655440001",
+    "name": "Role Management",
+    "path": "/roles",
+    "icon": "roles-icon",
+    "status": "ACTIVE"
+  },
+  {
+    "id": "770e8400-e29b-41d4-a716-446655440002",
+    "name": "Permission Management",
+    "path": "/permissions",
+    "icon": "permissions-icon",
+    "status": "INACTIVE"
+  }
+]
+```

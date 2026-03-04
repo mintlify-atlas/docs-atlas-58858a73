@@ -1,0 +1,91 @@
+---
+title: "Login"
+description: "Authenticate a user and receive a JWT token"
+---
+
+## POST /api/auth/login
+
+Validates user credentials and returns a JWT token containing email, roles, and permissions claims.
+
+### Authentication
+
+This endpoint is **public** and does not require authentication.
+
+### Request Body
+
+<ParamField body="email" type="string" required>
+  User's email address. Must be a valid email format.
+  
+  **Example:** `admin@empresa.com`
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  User's password for authentication.
+  
+  **Example:** `password123`
+</ParamField>
+
+### Response
+
+<ResponseField name="token" type="string">
+  JWT token containing user claims (email, roles, and permissions). Use this token in the Authorization header for authenticated requests.
+</ResponseField>
+
+### Example Request
+
+```bash
+curl -X POST https://api.example.com/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "admin@empresa.com",
+    "password": "password123"
+  }'
+```
+
+### Example Response
+
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluQGVtcHJlc2EuY29tIiwicm9sZXMiOlsiQURNSU4iXSwicGVybWlzc2lvbnMiOlsiUkVBRCIsIldSSVRFIl0sImlhdCI6MTUxNjIzOTAyMn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+}
+```
+
+### Error Responses
+
+<ResponseField name="401 Unauthorized" type="object">
+  Returned when credentials are incorrect or the user account is inactive.
+  
+  ```json
+  {
+    "status": 401,
+    "error": "Unauthorized",
+    "message": "Credenciales incorrectas o cuenta inactiva"
+  }
+  ```
+</ResponseField>
+
+<ResponseField name="400 Bad Request" type="object">
+  Returned when the request body validation fails.
+  
+  ```json
+  {
+    "status": 400,
+    "error": "Bad Request",
+    "message": "El email es obligatorio",
+    "errors": [
+      {
+        "field": "email",
+        "message": "El email es obligatorio"
+      }
+    ]
+  }
+  ```
+</ResponseField>
+
+### Status Codes
+
+| Code | Description |
+|------|-------------|
+| 200  | Login successful, JWT token returned |
+| 400  | Invalid request body or validation error |
+| 401  | Invalid credentials or inactive account |

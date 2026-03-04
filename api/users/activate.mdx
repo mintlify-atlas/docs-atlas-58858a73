@@ -1,0 +1,61 @@
+---
+title: Activate User
+description: Activate a user account
+---
+
+## PATCH /api/users/{id}/activate
+
+Activates a user account, enabling them to access the system. This endpoint requires write privileges or admin role.
+
+### Authentication
+
+This endpoint requires JWT authentication with one of the following:
+- `WRITE_PRIVILEGES` authority
+- `ADMIN` role
+
+### Path Parameters
+
+<ParamField path="id" type="UUID" required>
+  The unique identifier of the user to activate
+</ParamField>
+
+### Response
+
+This endpoint returns no content on success (HTTP 204).
+
+### Error Codes
+
+- `204` - User activated successfully (no content returned)
+- `401` - Unauthorized: Missing or invalid JWT token
+- `403` - Forbidden: Insufficient permissions
+- `404` - Not Found: User does not exist
+
+### Example Request
+
+```bash
+curl -X PATCH https://api.example.com/api/users/550e8400-e29b-41d4-a716-446655440000/activate \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+### Example Success Response
+
+```
+HTTP/1.1 204 No Content
+```
+
+### Example Error Response
+
+```json
+{
+  "timestamp": "2026-03-04T10:30:00Z",
+  "requestId": "abc123-def456",
+  "message": "User not found",
+  "detail": "Usuario con id 550e8400-e29b-41d4-a716-446655440000 no encontrado"
+}
+```
+
+### Notes
+
+- This operation changes the user's status to `ACTIVO`
+- Once activated, the user will be able to authenticate and access the system
+- This action is logged in the audit log with module "USUARIOS" and action "ACTIVAR_USUARIO"

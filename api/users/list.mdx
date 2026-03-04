@@ -1,0 +1,129 @@
+---
+title: List Users
+description: Retrieve all users in the system
+---
+
+## GET /api/users
+
+Retrieves a list of all users in the system. This endpoint requires read privileges or admin role.
+
+### Authentication
+
+This endpoint requires JWT authentication with one of the following:
+- `READ_PRIVILEGES` authority
+- `ADMIN` role
+
+### Response
+
+Returns an array of user objects.
+
+<ResponseField name="[].id" type="UUID">
+  Unique identifier for the user
+</ResponseField>
+
+<ResponseField name="[].names" type="string">
+  User's full name
+</ResponseField>
+
+<ResponseField name="[].email" type="string">
+  User's email address
+</ResponseField>
+
+<ResponseField name="[].isEnabled" type="boolean">
+  Whether the user account is enabled
+</ResponseField>
+
+<ResponseField name="[].accountNonExpired" type="boolean">
+  Whether the user account has not expired
+</ResponseField>
+
+<ResponseField name="[].accountNonLocked" type="boolean">
+  Whether the user account is not locked
+</ResponseField>
+
+<ResponseField name="[].credentialsNonExpired" type="boolean">
+  Whether the user's credentials have not expired
+</ResponseField>
+
+<ResponseField name="[].roles" type="array">
+  List of roles assigned to the user
+  <expandable>
+    <ResponseField name="id" type="UUID">
+      Role unique identifier
+    </ResponseField>
+    <ResponseField name="name" type="string">
+      Role name
+    </ResponseField>
+    <ResponseField name="description" type="string">
+      Role description
+    </ResponseField>
+    <ResponseField name="permissions" type="array">
+      List of permissions associated with this role
+    </ResponseField>
+    <ResponseField name="status" type="string">
+      Role status (ACTIVO or INACTIVO)
+    </ResponseField>
+  </expandable>
+</ResponseField>
+
+<ResponseField name="[].status" type="string">
+  User status (ACTIVO or INACTIVO)
+</ResponseField>
+
+### Error Codes
+
+- `200` - Users retrieved successfully
+- `401` - Unauthorized: Missing or invalid JWT token
+- `403` - Forbidden: Insufficient permissions
+
+### Example Request
+
+```bash
+curl -X GET https://api.example.com/api/users \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+### Example Response
+
+```json
+[
+  {
+    "id": "550e8400-e29b-41d4-a716-446655440000",
+    "names": "John Michael Doe",
+    "email": "john.doe@example.com",
+    "isEnabled": true,
+    "accountNonExpired": true,
+    "accountNonLocked": true,
+    "credentialsNonExpired": true,
+    "roles": [
+      {
+        "id": "660e8400-e29b-41d4-a716-446655440000",
+        "name": "USER",
+        "description": "Standard user role",
+        "permissions": [],
+        "status": "ACTIVO"
+      }
+    ],
+    "status": "ACTIVO"
+  },
+  {
+    "id": "660e8400-e29b-41d4-a716-446655440001",
+    "names": "Jane Smith",
+    "email": "jane.smith@example.com",
+    "isEnabled": true,
+    "accountNonExpired": true,
+    "accountNonLocked": true,
+    "credentialsNonExpired": true,
+    "roles": [
+      {
+        "id": "770e8400-e29b-41d4-a716-446655440000",
+        "name": "ADMIN",
+        "description": "Administrator role",
+        "permissions": [],
+        "status": "ACTIVO"
+      }
+    ],
+    "status": "ACTIVO"
+  }
+]
+```
